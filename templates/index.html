@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Random Site Launcher</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="card">
+        <h1>Discover a Random Website</h1>
+        <p>Click the button and we’ll send you somewhere interesting.</p>
+        <button id="redirect-button">Take Me Somewhere New</button>
+        <p class="status" id="status"></p>
+      </section>
+    </main>
+
+    <script>
+      const button = document.getElementById("redirect-button");
+      const status = document.getElementById("status");
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        status.textContent = "Picking a destination...";
+
+        try {
+          const response = await fetch("/api/random-url");
+          const payload = await response.json();
+
+          if (!response.ok || !payload.url) {
+            throw new Error(payload.error || "Unable to find a website.");
+          }
+
+          window.location.href = payload.url;
+        } catch (error) {
+          status.textContent = error.message;
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
